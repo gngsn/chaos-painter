@@ -203,7 +203,7 @@ export default function App() {
           CHAOS <span>PAINTER</span>
         </h1>
         <div className="stats">
-          <b>● {Object.keys(online).length}</b> painting now
+          <b>● {Math.max(1, Object.keys(online).length)}</b> painting now
           <span>🔄 shuffle {mmss(shuffleAt - now)}</span>
           <span>
             ❄ Edition #{edition} freezes in {mmss(freezeAt - now)}
