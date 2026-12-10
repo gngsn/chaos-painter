@@ -16,7 +16,6 @@ const SHAPES = ['bloom', 'star', 'burst', 'eye', 'ring', 'heart', 'arrows', 'flo
 const TOOLS = [
   { id: 'color', icon: '🎨', label: 'Color' },
   { id: 'pattern', icon: '▤', label: 'Pattern' },
-  { id: 'outline', icon: '◎', label: 'Rings' },
 ] as const
 const PATTERNS = ['stripes', 'checker', 'dots', 'diagonal', 'none']
 const play = location.pathname.startsWith('/play') || new URLSearchParams(location.search).has('play')
@@ -203,7 +202,6 @@ export default function App() {
     }
     if (me.role === 'painter' && tool === 'color') return { ...c, bg: pair[0], fg: pair[1] }
     if (me.role === 'painter' && tool === 'pattern') return { ...c, pattern: nextPattern === 'none' ? null : nextPattern }
-    if (me.role === 'painter' && tool === 'outline') return { ...c, outline: (c.outline + 1) % 4 }
     return null
   }
 
