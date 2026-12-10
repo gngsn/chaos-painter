@@ -130,7 +130,7 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .landing { position: fixed; inset: 0; overflow: hidden; display: grid; place-items: center; }
 .landing-poster { position: absolute; inset: -6%; display: grid; place-items: center; transform: rotate(-5deg) scale(1.1); animation: drift 30s ease-in-out infinite alternate; }
 .landing-poster .poster { width: max(110vw, 140vh) !important; }
-.landing-type { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; pointer-events: none; color: var(--maroon); font-weight: 800; font-size: 21vw; line-height: 0.8; letter-spacing: -0.07em; padding-left: 2vw; opacity: 0.88; mix-blend-mode: multiply; }
+.landing-type { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; pointer-events: none; color: var(--maroon); font-weight: 800; font-size: 21vw; line-height: 0.8; letter-spacing: -0.07em; padding-left: 2vw; opacity: 0.55; mix-blend-mode: multiply; }
 .landing-type span:last-child { padding-left: 14vw; color: var(--orange); }
 .floater { position: absolute; border-radius: 26%; padding: 16px; animation: bob 5s ease-in-out infinite alternate; box-shadow: 0 20px 40px rgba(40, 50, 110, 0.3); }
 .floater svg { width: 100%; height: 100%; }
