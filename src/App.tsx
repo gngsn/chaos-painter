@@ -32,7 +32,7 @@ export default function App() {
   const [flash, setFlash] = useState<string | null>(null)
   const [now, setNow] = useState(Date.now())
   const [error, setError] = useState<string | null>(null)
-  const [entered, setEntered] = useState(false)
+  const [entered, setEntered] = useState(() => new URLSearchParams(location.search).has('play'))
 
   // Maker state
   const [motif, setMotif] = useState<string | null>('star')
