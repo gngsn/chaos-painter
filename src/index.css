@@ -81,8 +81,8 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .pill { margin-top: 14px; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; white-space: nowrap; z-index: 10; }
 .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 4px rgba(242, 85, 44, 0.25); animation: pulse 0.9s infinite alternate; }
 .pill-link { background: none; border: 0; padding: 0; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
-.stage { flex: 1; width: 100%; display: grid; place-items: center; padding: 14px 20px 150px; min-height: 0; }
-.stage .poster { width: min(94vw, calc((100vh - 230px) * 4 / 3)); }
+.stage { flex: 1; width: 100%; display: grid; place-items: center; padding: 12px 20px 200px; min-height: 0; }
+.stage .poster { width: min(94vw, calc((100vh - 300px) * 4 / 3)); }
 
 .dock { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); border-radius: 28px; padding: 12px 14px 14px; z-index: 10; width: max-content; max-width: 96vw; }
 .dock-line { display: flex; align-items: baseline; gap: 10px; padding: 0 4px 10px; }
