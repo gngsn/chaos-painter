@@ -185,7 +185,7 @@ button { font: inherit; cursor: pointer; color: inherit; }
 /* Dock rows stack in a fixed order: hint, tools, options */
 .dock { display: flex; flex-direction: column; }
 .dock-line { order: 0; }
-.dock-row { order: 1; }
-.dock-row.tools-row { order: 1; }
-.dock-row.swatches { order: 2; margin-top: 12px; }
+.dock-row { order: 2; }
+.dock-row.tools-row { order: 2; }
+.dock-row.swatches { order: 1; margin: 2px 0 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(100, 11, 11, 0.12); }
 .dock-tool.on { transform: none; }
