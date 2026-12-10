@@ -1,16 +1,31 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase, COLORS, PALETTE, type Cell, type Command, type Player, type Role } from './lib/supabase'
-import { Poster } from './Poster'
+import { Poster, leafOf } from './Poster'
 import { Motif, MOTIF_NAMES } from './motifs'
 import { Landing } from './Landing'
 
 type Toast = { id: number; text: string; tone: 'boom' | 'info' | 'good' }
 type Edition = { id: number; cells: Cell[]; stats: Record<string, number>; frozen_at: string }
 
-const ROLE_INFO: Record<Role, { icon: string; label: string; hint: string }> = {
-  maker: { icon: '✍️', label: 'MAKER', hint: 'Make a tile, then click a cell. It lands after 8s, if nobody shoots it.' },
-  painter: { icon: '🎨', label: 'PAINTER', hint: 'Pick a tool, then click a cell. Every paint adds a shield.' },
-  destroyer: { icon: '💣', label: 'DESTROYER', hint: 'Click a command in the queue to shoot it down. 12s reload.' },
+const ROLE_INFO: Record<Role, { icon: string; label: string; goal: string; steps: string[] }> = {
+  maker: {
+    icon: '✍️',
+    label: 'MAKER',
+    goal: 'Put your tile on the poster.',
+    steps: ['Pick a shape (and letters, colors) on the right', 'Tap any tile on the poster', 'It lands in 8 seconds, unless a 💣 Destroyer shoots it first'],
+  },
+  painter: {
+    icon: '🎨',
+    label: 'PAINTER',
+    goal: 'Decorate tiles. Decorated tiles are harder to cover.',
+    steps: ['Pick a tool on the right (color, pattern, rings…)', 'Tap any tile on the poster', 'It lands in 8 seconds and gives that tile a 🛡 shield'],
+  },
+  destroyer: {
+    icon: '💣',
+    label: 'DESTROYER',
+    goal: 'Stop other people’s changes before they land.',
+    steps: ['Wait for a red dashed “INCOMING” tile on the poster', 'Tap it before its countdown ends', 'Boom 💥. Then you reload for 12 seconds'],
+  },
 }
 const TOOLS = ['color', 'pattern', 'outline', 'rotate', 'frame', 'duotone'] as const
 const PATTERNS = ['stripes', 'checker', 'dots', 'diagonal', 'none']
@@ -32,6 +47,7 @@ export default function App() {
   const [flash, setFlash] = useState<string | null>(null)
   const [now, setNow] = useState(Date.now())
   const [error, setError] = useState<string | null>(null)
+  const [introFor, setIntroFor] = useState<string | null>(null)
   const [entered, setEntered] = useState(() => new URLSearchParams(location.search).has('play'))
 
   // Maker state
@@ -155,7 +171,9 @@ export default function App() {
   const act = async (fn: string, args: Record<string, unknown>) => {
     const { error } = await supabase.rpc(fn, args)
     if (error) toast(`⛔ ${error.message}`, 'boom')
+    else if (fn === 'enqueue') toast('🚀 Sent! It lands in a few seconds… unless a 💣 shoots it.', 'good')
     refresh()
+    return !error
   }
 
   const onPick = (key: string) => {
@@ -167,8 +185,28 @@ export default function App() {
     } else if (me.role === 'painter') {
       act('enqueue', { p_kind: 'paint', p_target: key, p_payload: { tool, bg, fg, value: pattern } })
     } else {
-      toast('Destroyers shoot commands in the queue, not cells.')
+      const map = new Map(cells.map((c) => [c.key, c]))
+      const target = queue.find((q) => leafOf(map, q.target) === key)
+      if (!target) return toast('Nothing incoming here. Wait for a red dashed tile.')
+      act('destroy', { p_command: target.id })
     }
+  }
+
+  const preview = (c: Cell): Cell | null => {
+    if (!me) return null
+    if (me.role === 'maker') {
+      if (!motif && !glyph && !photo) return null
+      return { ...c, motif: photo ? null : motif, glyph: glyph || null, photo_url: photo, bg, fg, pattern: null, outline: 0, rotate: 0, frame: false, duotone: false }
+    }
+    if (me.role === 'painter') {
+      if (tool === 'color') return { ...c, bg, fg }
+      if (tool === 'pattern') return { ...c, pattern: pattern === 'none' ? null : pattern }
+      if (tool === 'outline') return { ...c, outline: (c.outline + 1) % 4 }
+      if (tool === 'rotate') return { ...c, rotate: (c.rotate + 90) % 360 }
+      if (tool === 'frame') return { ...c, frame: !c.frame }
+      if (tool === 'duotone') return { ...c, duotone: !c.duotone }
+    }
+    return null
   }
 
   const upload = async (file: File) => {
@@ -194,10 +232,32 @@ export default function App() {
   const freezeAt = Math.ceil((now + 1) / 3600000) * 3600000
   const reloadLeft = me.last_destroy_at ? new Date(me.last_destroy_at).getTime() + 12000 - now : 0
   const onlineDestroyers = destroyers.filter((d) => online[d.id])
+  const introKey = `${me.id}:${me.role}`
+  const ready = me.role === 'maker' ? !!(motif || glyph || photo) : true
 
   return (
     <div className="frame-outer">
       {flash && <div className="flash">{flash}</div>}
+      {introFor !== introKey && !flash && (
+        <div className="intro">
+          <div className={`intro-card role-${me.role}`}>
+            <div className="intro-you">You are {me.name}</div>
+            <div className="intro-role">
+              {info.icon} {info.label}
+            </div>
+            <p className="intro-goal">{info.goal}</p>
+            <ol>
+              {info.steps.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ol>
+            <p className="intro-small">Your role changes every 3 minutes. Everyone sees the same poster, live.</p>
+            <button className="glass-enter" onClick={() => setIntroFor(introKey)}>
+              GOT IT →
+            </button>
+          </div>
+        </div>
+      )}
       <header>
         <h1>
           CHAOS <span>PAINTER</span>
@@ -215,7 +275,20 @@ export default function App() {
       </header>
 
       <main>
-        <Poster cells={cells} now={now} onPick={me.role !== 'destroyer' ? onPick : undefined} />
+        <div className="poster-wrap">
+          <div className={`do-now role-${me.role}`}>
+            {me.role === 'destroyer'
+              ? queue.length
+                ? reloadLeft > 0
+                  ? `⏳ Reloading ${Math.ceil(reloadLeft / 1000)}s…`
+                  : '👇 TAP A RED DASHED TILE TO SHOOT IT'
+                : '👀 Waiting for targets… when someone sends a change, its tile turns red-dashed'
+              : ready
+                ? '👇 NOW TAP ANY TILE ON THE POSTER'
+                : '👉 First pick a shape on the right'}
+          </div>
+          <Poster cells={cells} queue={queue} now={now} onPick={onPick} preview={preview} shootable={me.role === 'destroyer' && reloadLeft <= 0} />
+        </div>
 
         <aside className={`panel role-${me.role}`}>
           <div className="you">
@@ -224,11 +297,14 @@ export default function App() {
           <div className="role">
             {info.icon} {info.label}
           </div>
-          <p className="hint">{info.hint}</p>
+          <p className="hint">{info.goal}</p>
+          <button className="link dark" onClick={() => setIntroFor(null)}>
+            how to play?
+          </button>
 
           {me.role === 'maker' && (
             <>
-              <div className="label">Motif</div>
+              <div className="label">① Pick a shape</div>
               <div className="motifs">
                 {MOTIF_NAMES.map((m) => (
                   <button key={m} className={motif === m && !photo ? 'on' : ''} onClick={() => (setMotif(motif === m ? null : m), setPhoto(null))} title={m}>
@@ -236,10 +312,11 @@ export default function App() {
                   </button>
                 ))}
               </div>
-              <div className="label">Glyph (3 max)</div>
+              <div className="label">② Letters (optional, 3 max)</div>
               <input value={glyph} maxLength={3} onChange={(e) => setGlyph(e.target.value)} placeholder="R, 6, SVG…" />
-              <ColorRow label="Background" value={bg} onChange={setBg} />
+              <ColorRow label="③ Background" value={bg} onChange={setBg} />
               <ColorRow label="Ink" value={fg} onChange={setFg} />
+              <div className="next-step">④ Tap a tile on the poster ←</div>
               <label className="upload">
                 {uploading ? 'Uploading…' : photo ? '📷 Photo ready' : '📷 Use a photo'}
                 <input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
@@ -249,7 +326,7 @@ export default function App() {
 
           {me.role === 'painter' && (
             <>
-              <div className="label">Tool</div>
+              <div className="label">① Pick a tool</div>
               <div className="tools">
                 {TOOLS.map((t) => (
                   <button key={t} className={tool === t ? 'on' : ''} onClick={() => setTool(t)}>
@@ -273,6 +350,7 @@ export default function App() {
                 </div>
               )}
               {tool === 'duotone' && <p className="hint">Works on photo tiles: turns them into two palette colors.</p>}
+              <div className="next-step">② Tap a tile on the poster ←</div>
             </>
           )}
 
@@ -295,8 +373,8 @@ export default function App() {
       </main>
 
       <section className="belt">
-        <div className="belt-label">QUEUE ▸</div>
-        {queue.length === 0 && <div className="belt-empty">Nothing in line. Make something.</div>}
+        <div className="belt-label">INCOMING ▸</div>
+        {queue.length === 0 && <div className="belt-empty">No changes on the way. Every change waits here a few seconds before it lands.</div>}
         {queue.map((c) => {
           const total = new Date(c.execute_at).getTime() - new Date(c.created_at).getTime()
           const left = new Date(c.execute_at).getTime() - now

@@ -1,10 +1,18 @@
+import { useState } from 'react'
 import { Motif } from './motifs'
-import { PALETTE, type Cell } from './lib/supabase'
+import { PALETTE, type Cell, type Command } from './lib/supabase'
 
 const AREAS = ['a', 'b', 'c', 'd', 'e', 'f']
 // Base cells that are taller than wide split top/bottom first.
 const TALL = new Set(['2'])
 const RINGS = ['green', 'pink', 'red']
+
+// Where a command aimed at `key` will land now (the cell may have split since).
+export function leafOf(map: Map<string, Cell>, key: string) {
+  let k = key
+  while (map.get(k)?.split) k = `${k}.1`
+  return k
+}
 
 function age(iso: string, now: number) {
   const s = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 1000))
@@ -26,11 +34,11 @@ function patternCss(pattern: string | null, color: string) {
   }
 }
 
-function Tile({ cell, now, onPick, selected }: { cell: Cell; now: number; onPick?: (k: string) => void; selected?: string | null }) {
+function TileArt({ cell }: { cell: Cell }) {
   const bg = PALETTE[cell.bg] ?? cell.bg
   const fg = PALETTE[cell.fg] ?? cell.fg
-  const patternColor = cell.pattern ? PALETTE[cell.fg === 'black' ? 'white' : 'black'] : ''
-  let content: React.ReactNode = null
+  const patternColor = PALETTE[cell.fg === 'black' ? 'white' : 'black']
+  let content: React.ReactNode
   if (cell.photo_url) {
     content = cell.duotone ? (
       <div className="duo" style={{ background: fg }}>
@@ -58,25 +66,59 @@ function Tile({ cell, now, onPick, selected }: { cell: Cell; now: number; onPick
     )
   }
   return (
-    <button
-      className={`tile ${selected === cell.key ? 'selected' : ''}`}
-      style={{ background: bg }}
-      onClick={onPick ? () => onPick(cell.key) : undefined}
-      disabled={!onPick}
-    >
+    <div className="tile-art" style={{ background: bg }}>
       {cell.pattern && <div className="pattern" style={{ background: patternCss(cell.pattern, patternColor) }} />}
       {content}
+    </div>
+  )
+}
+
+type Shared = {
+  now: number
+  onPick?: (k: string) => void
+  preview?: (c: Cell) => Cell | null
+  incoming?: Map<string, Command[]>
+  shootable?: boolean
+}
+
+function Tile({ cell, now, onPick, preview, incoming, shootable }: Shared & { cell: Cell }) {
+  const [hover, setHover] = useState(false)
+  const coming = incoming?.get(cell.key) ?? []
+  const next = coming[0]
+  const ghost = hover && preview ? preview(cell) : null
+  return (
+    <button
+      className={`tile ${coming.length ? 'incoming' : ''} ${shootable && coming.length ? 'shootable' : ''}`}
+      onClick={onPick ? () => onPick(cell.key) : undefined}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      disabled={!onPick}
+    >
+      <TileArt cell={cell} />
+      {ghost && (
+        <div className="ghost">
+          <TileArt cell={ghost} />
+          <span className="ghost-label">tap to send</span>
+        </div>
+      )}
       <span className="meta tl">*{cell.author ?? 'nobody'}</span>
       <span className="meta br">
         {cell.shield > 0 && `🛡×${cell.shield} · `}
         {age(cell.born_at, now)}
       </span>
       {cell.note && <span className="meta note">{cell.note}</span>}
+      {next && (
+        <span className="incoming-label">
+          {shootable ? '💥 TAP TO SHOOT · ' : 'INCOMING · '}
+          {next.kind === 'make' ? '✍️' : '🎨'} {next.actor_name} · {Math.max(0, Math.ceil((new Date(next.execute_at).getTime() - now) / 1000))}s
+          {coming.length > 1 && ` (+${coming.length - 1})`}
+        </span>
+      )}
     </button>
   )
 }
 
-function Node({ k, map, depth, dir, ...rest }: { k: string; map: Map<string, Cell>; depth: number; dir: number; now: number; onPick?: (k: string) => void; selected?: string | null }) {
+function Node({ k, map, depth, dir, ...rest }: Shared & { k: string; map: Map<string, Cell>; depth: number; dir: number }) {
   const cell = map.get(k)
   if (!cell) return <div className="tile empty" />
   if (!cell.split) return <Tile cell={cell} {...rest} />
@@ -88,14 +130,18 @@ function Node({ k, map, depth, dir, ...rest }: { k: string; map: Map<string, Cel
   )
 }
 
-export function Poster({ cells, now, onPick, selected }: { cells: Cell[]; now: number; onPick?: (k: string) => void; selected?: string | null }) {
+export function Poster({ cells, queue, ...rest }: Shared & { cells: Cell[]; queue?: Command[] }) {
   const map = new Map(cells.map((c) => [c.key, c]))
+  const incoming = new Map<string, Command[]>()
+  for (const q of queue ?? []) {
+    const k = leafOf(map, q.target)
+    incoming.set(k, [...(incoming.get(k) ?? []), q])
+  }
   return (
     <div className="poster">
       {['0', '1', '2', '3', '4', '5'].map((k, i) => (
         <div key={k} className="slot" style={{ gridArea: AREAS[i] }}>
-          <span className="slot-no">{'⓪①②③④⑤'[i]}</span>
-          <Node k={k} map={map} depth={0} dir={TALL.has(k) ? 1 : 0} now={now} onPick={onPick} selected={selected} />
+          <Node k={k} map={map} depth={0} dir={TALL.has(k) ? 1 : 0} incoming={incoming} {...rest} />
         </div>
       ))}
     </div>
