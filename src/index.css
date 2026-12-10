@@ -178,3 +178,7 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .swatch:hover { transform: scale(1.12); }
 .swatch.on { outline: 3px solid var(--maroon); outline-offset: 2px; transform: scale(1.15); }
 .shield-badge { position: absolute; top: 6px; right: 6px; z-index: 3; background: var(--cream); color: var(--maroon); font-size: max(10px, 5cqmin); font-weight: 800; padding: 2px 7px; border-radius: 999px; box-shadow: 0 3px 8px rgba(40, 50, 110, 0.25); }
+.pattern-swatch { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; padding: 0; font-size: 11px; font-weight: 700; }
+.pattern-swatch i { width: 44px; height: 44px; border-radius: 12px; background-color: var(--cream); box-shadow: 0 3px 8px rgba(40, 50, 110, 0.2); transition: transform 0.15s cubic-bezier(.3, 1.6, .5, 1); }
+.pattern-swatch:hover i { transform: scale(1.08); }
+.pattern-swatch.on i { outline: 3px solid var(--maroon); outline-offset: 2px; transform: scale(1.12); }

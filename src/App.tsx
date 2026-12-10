@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase, PALETTE, PAIRS, randomPair, type Cell, type Command, type Player, type Role } from './lib/supabase'
-import { Poster, leafOf } from './Poster'
+import { Poster, leafOf, patternCss } from './Poster'
 import { Motif } from './motifs'
 import { Landing } from './Landing'
 
@@ -18,7 +18,7 @@ const TOOLS = [
   { id: 'pattern', icon: '▤', label: 'Pattern' },
   { id: 'outline', icon: '◎', label: 'Rings' },
 ] as const
-const PATTERNS = ['stripes', 'checker', 'dots', 'diagonal']
+const PATTERNS = ['stripes', 'checker', 'dots', 'diagonal', 'none']
 const play = location.pathname.startsWith('/play') || new URLSearchParams(location.search).has('play')
 
 function mmss(ms: number) {
@@ -189,7 +189,6 @@ export default function App() {
         p_target: key,
         p_payload: { tool, bg: pair[0], fg: pair[1], value: nextPattern },
       })
-      if (ok) setNextPattern(PATTERNS[Math.floor(Math.random() * PATTERNS.length)])
     } else {
       const target = queue.find((q) => leafOf(map, q.target) === key)
       if (!target) return toast('Nothing incoming here. Wait for a dashed tile.')
@@ -203,7 +202,7 @@ export default function App() {
       return { ...c, motif: photo ? null : shape, glyph: glyph || null, photo_url: photo, bg: pair[0], fg: pair[1], pattern: null, outline: 0, rotate: 0, frame: false }
     }
     if (me.role === 'painter' && tool === 'color') return { ...c, bg: pair[0], fg: pair[1] }
-    if (me.role === 'painter' && tool === 'pattern') return { ...c, pattern: nextPattern }
+    if (me.role === 'painter' && tool === 'pattern') return { ...c, pattern: nextPattern === 'none' ? null : nextPattern }
     if (me.role === 'painter' && tool === 'outline') return { ...c, outline: (c.outline + 1) % 4 }
     return null
   }
@@ -289,6 +288,16 @@ export default function App() {
               {uploading ? '…' : '📷'}
               <input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
             </label>
+          </div>
+        )}
+        {me.role === 'painter' && tool === 'pattern' && (
+          <div className="dock-row swatches">
+            {PATTERNS.map((p) => (
+              <button key={p} className={`pattern-swatch ${nextPattern === p ? 'on' : ''}`} onClick={() => setNextPattern(p)} title={p}>
+                <i style={{ background: p === 'none' ? undefined : patternCss(p, PALETTE.maroon) }} />
+                <span>{p}</span>
+              </button>
+            ))}
           </div>
         )}
         {(me.role === 'maker' || (me.role === 'painter' && tool === 'color')) && (

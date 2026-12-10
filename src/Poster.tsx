@@ -19,7 +19,7 @@ function age(iso: string, now: number) {
   return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`
 }
 
-function patternCss(pattern: string | null, color: string) {
+export function patternCss(pattern: string | null, color: string) {
   switch (pattern) {
     case 'stripes':
       return `repeating-linear-gradient(0deg, ${color} 0 10%, transparent 10% 20%)`
