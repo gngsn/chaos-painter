@@ -132,6 +132,20 @@ export default function App() {
     prevRole.current = me.role
   }, [me])
 
+  // Alone as a Destroyer? Ask the server to switch to a useful role.
+  const lonelyCheck = useRef(0)
+  useEffect(() => {
+    if (!me || me.role !== 'destroyer' || queue.length > 0 || online > 1) return
+    if (Date.now() - lonelyCheck.current < 8000) return
+    lonelyCheck.current = Date.now()
+    supabase.rpc('leave_destroyer').then(({ data }) => {
+      if (data && (data as Player).role !== 'destroyer') {
+        toast('Nobody else is here to shoot, so you got a new power', 'info')
+        setMe(data as Player)
+      }
+    })
+  }, [me, queue.length, online, now, toast])
+
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 250)
     const p = setInterval(() => refresh(), 4000)
