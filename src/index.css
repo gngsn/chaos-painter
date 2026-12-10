@@ -182,3 +182,10 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .pattern-swatch i { width: 44px; height: 44px; border-radius: 12px; background-color: var(--cream); box-shadow: 0 3px 8px rgba(40, 50, 110, 0.2); transition: transform 0.15s cubic-bezier(.3, 1.6, .5, 1); }
 .pattern-swatch:hover i { transform: scale(1.08); }
 .pattern-swatch.on i { outline: 3px solid var(--maroon); outline-offset: 2px; transform: scale(1.12); }
+/* Dock rows stack in a fixed order: hint, tools, options */
+.dock { display: flex; flex-direction: column; }
+.dock-line { order: 0; }
+.dock-row { order: 1; }
+.dock-row.tools-row { order: 1; }
+.dock-row.swatches { order: 2; margin-top: 12px; }
+.dock-tool.on { transform: none; }

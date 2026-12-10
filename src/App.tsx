@@ -184,7 +184,7 @@ export default function App() {
       if (ok) setPhoto(null)
     } else if (me.role === 'painter') {
       if (!tool) return toast('👇 First pick a tool in the dock')
-      const ok = await act('enqueue', {
+      await act('enqueue', {
         p_kind: 'paint',
         p_target: key,
         p_payload: { tool, bg: pair[0], fg: pair[1], value: nextPattern },
@@ -317,7 +317,7 @@ export default function App() {
         )}
 
         {me.role === 'painter' && (
-          <div className="dock-row">
+          <div className="dock-row tools-row">
             {TOOLS.map((t) => (
               <button key={t.id} className={`dock-tool ${tool === t.id ? 'on' : ''}`} onClick={() => setTool(tool === t.id ? null : t.id)}>
                 <span>{t.icon}</span> {t.label}
