@@ -40,13 +40,11 @@ function TileArt({ cell }: { cell: Cell }) {
   const patternColor = PALETTE[cell.fg === 'black' ? 'white' : 'black']
   let content: React.ReactNode
   if (cell.photo_url) {
-    content = cell.duotone ? (
+    content = (
       <div className="duo" style={{ background: fg }}>
         <img src={cell.photo_url} alt="" />
         <div className="duo-light" style={{ background: bg }} />
       </div>
-    ) : (
-      <img className="photo" src={cell.photo_url} alt="" />
     )
   } else {
     content = (
@@ -98,7 +96,7 @@ function Tile({ cell, now, onPick, preview, incoming, shootable }: Shared & { ce
       {ghost && (
         <div className="ghost">
           <TileArt cell={ghost} />
-          <span className="ghost-label">tap to send</span>
+          <span className="ghost-label">tap to send ✦</span>
         </div>
       )}
       <span className="meta tl">*{cell.author ?? 'nobody'}</span>

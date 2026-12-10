@@ -3,12 +3,12 @@ import { Motif } from './motifs'
 import { PALETTE, type Cell } from './lib/supabase'
 
 const FLOATERS: { m: string; fg: string; bg: string; x: number; y: number; s: number; d: number }[] = [
-  { m: 'burst', fg: 'yellow', bg: 'red', x: 6, y: 10, s: 150, d: 0 },
-  { m: 'eye', fg: 'pink', bg: 'blue', x: 78, y: 6, s: 170, d: 1.2 },
-  { m: 'star', fg: 'red', bg: 'yellow', x: 84, y: 66, s: 140, d: 0.6 },
-  { m: 'flower', fg: 'blue', bg: 'pink', x: 4, y: 70, s: 160, d: 1.8 },
-  { m: 'arrows', fg: 'black', bg: 'yellow', x: 46, y: 82, s: 110, d: 0.9 },
-  { m: 'ring', fg: 'green', bg: 'white', x: 40, y: 2, s: 90, d: 2.4 },
+  { m: 'bloom', fg: 'lilac', bg: 'orange', x: 6, y: 10, s: 150, d: 0 },
+  { m: 'eye', fg: 'sky', bg: 'indigo', x: 78, y: 6, s: 170, d: 1.2 },
+  { m: 'bloom', fg: 'maroon', bg: 'peach', x: 84, y: 66, s: 140, d: 0.6 },
+  { m: 'flower', fg: 'indigo', bg: 'butter', x: 4, y: 70, s: 160, d: 1.8 },
+  { m: 'star', fg: 'lime', bg: 'maroon', x: 46, y: 82, s: 110, d: 0.9 },
+  { m: 'bloom', fg: 'cream', bg: 'olive', x: 40, y: 2, s: 90, d: 2.4 },
 ]
 
 function mmss(ms: number) {
