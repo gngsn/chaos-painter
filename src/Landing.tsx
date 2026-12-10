@@ -16,8 +16,7 @@ function mmss(ms: number) {
   return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 }
 
-export function Landing({ cells, now, edition, onEnter, entering }: { cells: Cell[]; now: number; edition: number; onEnter: () => void; entering: boolean }) {
-  const tiles = cells.filter((c) => !c.split).length
+export function Landing({ cells, now, onEnter, entering }: { cells: Cell[]; now: number; edition?: number; onEnter: () => void; entering: boolean }) {
   const freezeAt = Math.ceil((now + 1) / 3600000) * 3600000
   return (
     <div className="landing">
@@ -40,7 +39,7 @@ export function Landing({ cells, now, edition, onEnter, entering }: { cells: Cel
 
       <div className="glass">
         <div className="glass-live">
-          <i /> LIVE · Edition #{edition} · {tiles} tiles · freezes in {mmss(freezeAt - now)}
+          <i /> LIVE · The next edition freezes in {mmss(freezeAt - now)}
         </div>
         <h1 className="glass-title">
           Chaos
