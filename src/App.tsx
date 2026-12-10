@@ -19,7 +19,7 @@ const TOOLS = [
   { id: 'outline', icon: '◎', label: 'Rings' },
 ] as const
 const PATTERNS = ['stripes', 'checker', 'dots', 'diagonal']
-const play = new URLSearchParams(location.search).has('play')
+const play = location.pathname.startsWith('/play') || new URLSearchParams(location.search).has('play')
 
 function mmss(ms: number) {
   const s = Math.max(0, Math.ceil(ms / 1000))
@@ -225,7 +225,7 @@ export default function App() {
   }
 
   if (error) return <div className="boot">⛔ {error}</div>
-  if (!me) return <Landing cells={cells} now={now} edition={edition} entering={entered} onEnter={() => setEntered(true)} />
+  if (!me) return <Landing cells={cells} now={now} edition={edition} entering={entered} onEnter={() => (history.pushState(null, '', '/play'), setEntered(true))} />
 
   const role = ROLE[me.role]
   const shuffleAt = Math.ceil((now + 1) / 180000) * 180000
