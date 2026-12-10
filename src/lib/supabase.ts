@@ -47,12 +47,37 @@ export type Player = {
 }
 
 export const PALETTE: Record<string, string> = {
-  red: '#E8322B',
-  yellow: '#F5C842',
-  blue: '#1F3FE0',
-  pink: '#F08BE8',
-  green: '#4E9A2E',
-  black: '#111111',
-  white: '#F4F1EA',
+  orange: '#F2552C',
+  cream: '#FBF3E6',
+  indigo: '#4F4FC4',
+  butter: '#F8F4AE',
+  lilac: '#D8A2DE',
+  peach: '#F9C4A2',
+  maroon: '#640B0B',
+  sky: '#A8C8F4',
+  olive: '#9AAA10',
+  lime: '#C3E05A',
+  // legacy names from the first palette
+  red: '#F2552C',
+  yellow: '#F8F4AE',
+  blue: '#4F4FC4',
+  pink: '#D8A2DE',
+  green: '#9AAA10',
+  black: '#640B0B',
+  white: '#FBF3E6',
 }
-export const COLORS = Object.keys(PALETTE)
+
+// Background / ink pairs that always look good together.
+export const PAIRS: [string, string][] = [
+  ['orange', 'lilac'],
+  ['cream', 'orange'],
+  ['indigo', 'sky'],
+  ['butter', 'indigo'],
+  ['lilac', 'peach'],
+  ['peach', 'maroon'],
+  ['maroon', 'lime'],
+  ['sky', 'butter'],
+  ['olive', 'cream'],
+]
+export const randomPair = () => PAIRS[Math.floor(Math.random() * PAIRS.length)]
+export const COLORS = ['orange', 'cream', 'indigo', 'butter', 'lilac', 'peach', 'maroon', 'sky', 'olive', 'lime']

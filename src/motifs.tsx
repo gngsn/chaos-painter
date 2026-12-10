@@ -11,7 +11,19 @@ const star = (n: number, r1: number, r2: number) => {
   return pts.join(' ')
 }
 
+const bloom = () => {
+  const pts: string[] = []
+  for (let i = 0; i < 120; i++) {
+    const a = (Math.PI * 2 * i) / 120
+    const r = 38 + 8 * Math.cos(a * 12)
+    pts.push(`${(50 + r * Math.cos(a)).toFixed(2)},${(50 + r * Math.sin(a)).toFixed(2)}`)
+  }
+  return pts.join(' ')
+}
+const BLOOM = bloom()
+
 export const MOTIFS: Record<string, (p: P) => React.ReactElement> = {
+  bloom: ({ fg }) => <polygon fill={fg} points={BLOOM} />,
   star: ({ fg }) => <polygon fill={fg} points={star(5, 46, 19)} />,
   burst: ({ fg }) => <polygon fill={fg} points={star(10, 48, 22)} />,
   eye: ({ fg, bg }) => (
