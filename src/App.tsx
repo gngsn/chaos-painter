@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase, COLORS, PALETTE, type Cell, type Command, type Player, type Role } from './lib/supabase'
 import { Poster } from './Poster'
 import { Motif, MOTIF_NAMES } from './motifs'
+import { Landing } from './Landing'
 
 type Toast = { id: number; text: string; tone: 'boom' | 'info' | 'good' }
 type Edition = { id: number; cells: Cell[]; stats: Record<string, number>; frozen_at: string }
@@ -31,6 +32,7 @@ export default function App() {
   const [flash, setFlash] = useState<string | null>(null)
   const [now, setNow] = useState(Date.now())
   const [error, setError] = useState<string | null>(null)
+  const [entered, setEntered] = useState(false)
 
   // Maker state
   const [motif, setMotif] = useState<string | null>('star')
@@ -68,8 +70,14 @@ export default function App() {
     if (p.data) setMe(p.data as Player)
   }, [])
 
-  // Boot: anonymous sign-in, join, subscribe.
+  // Before entering: show the live poster read-only.
   useEffect(() => {
+    refresh()
+  }, [refresh])
+
+  // Boot (after ENTER): anonymous sign-in, join, subscribe.
+  useEffect(() => {
+    if (!entered) return
     let cancelled = false
     ;(async () => {
       const { data: s } = await supabase.auth.getSession()
@@ -119,7 +127,7 @@ export default function App() {
       cancelled = true
       channelRef.current?.unsubscribe()
     }
-  }, [refresh, toast])
+  }, [entered, refresh, toast])
 
   // Re-announce presence when my role changes.
   useEffect(() => {
@@ -179,7 +187,7 @@ export default function App() {
   }
 
   if (error) return <div className="boot">⛔ {error}</div>
-  if (!me) return <div className="boot">Entering the poster…</div>
+  if (!me) return <Landing cells={cells} now={now} edition={edition} entering={entered} onEnter={() => setEntered(true)} />
 
   const info = ROLE_INFO[me.role]
   const shuffleAt = Math.ceil((now + 1) / 180000) * 180000

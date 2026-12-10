@@ -1,9 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
 
-export const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL as string,
-  import.meta.env.VITE_SUPABASE_KEY as string,
-)
+// Publishable values (safe to ship); env vars override them.
+const URL = (import.meta.env.VITE_SUPABASE_URL as string) || 'https://kylxqxtrdofuolgxzdoj.supabase.co'
+const KEY = (import.meta.env.VITE_SUPABASE_KEY as string) || 'sb_publishable_xtF4QLf6wXggD-d5AbBBFg_gHUkQ4dR'
+
+export const supabase = createClient(URL, KEY)
 
 export type Role = 'maker' | 'painter' | 'destroyer'
 
