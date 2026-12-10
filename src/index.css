@@ -170,3 +170,11 @@ button { font: inherit; cursor: pointer; color: inherit; }
   .dock-hint { font-size: 13px; }
   .dock-me { display: none; }
 }
+
+/* Color pair swatches + shield badge */
+.swatches { margin-top: 10px; gap: 6px; }
+.swatch { width: 34px; height: 34px; border-radius: 50%; border: 0; display: grid; place-items: center; box-shadow: 0 3px 8px rgba(40, 50, 110, 0.2); transition: transform 0.15s cubic-bezier(.3, 1.6, .5, 1); }
+.swatch i { width: 14px; height: 14px; border-radius: 50%; }
+.swatch:hover { transform: scale(1.12); }
+.swatch.on { outline: 3px solid var(--maroon); outline-offset: 2px; transform: scale(1.15); }
+.shield-badge { position: absolute; top: 6px; right: 6px; z-index: 3; background: var(--cream); color: var(--maroon); font-size: max(10px, 5cqmin); font-weight: 800; padding: 2px 7px; border-radius: 999px; box-shadow: 0 3px 8px rgba(40, 50, 110, 0.25); }

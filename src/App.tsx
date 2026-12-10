@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { supabase, PALETTE, randomPair, type Cell, type Command, type Player, type Role } from './lib/supabase'
+import { supabase, PALETTE, PAIRS, randomPair, type Cell, type Command, type Player, type Role } from './lib/supabase'
 import { Poster, leafOf } from './Poster'
 import { Motif } from './motifs'
 import { Landing } from './Landing'
@@ -9,7 +9,7 @@ type Edition = { id: number; cells: Cell[]; stats: Record<string, number>; froze
 
 const ROLE: Record<Role, { icon: string; label: string; line: string }> = {
   maker: { icon: '✍️', label: 'MAKER', line: 'Pick a shape, then tap the poster' },
-  painter: { icon: '🎨', label: 'PAINTER', line: 'Pick a tool, then tap the poster' },
+  painter: { icon: '🎨', label: 'PAINTER', line: 'Decorate a tile. Decorated tiles get a 🛡 and are harder to cover' },
   destroyer: { icon: '💣', label: 'DESTROYER', line: 'Tap a dashed tile to shoot it down' },
 }
 const SHAPES = ['bloom', 'star', 'burst', 'eye', 'ring', 'heart', 'arrows', 'flower', 'moon']
@@ -167,10 +167,7 @@ export default function App() {
         p_target: key,
         p_payload: { motif: photo ? null : shape, glyph, bg: pair[0], fg: pair[1], photo_url: photo },
       })
-      if (ok) {
-        setPhoto(null)
-        setPair(randomPair())
-      }
+      if (ok) setPhoto(null)
     } else if (me.role === 'painter') {
       if (!tool) return toast('👇 First pick a tool in the dock')
       const ok = await act('enqueue', {
@@ -178,10 +175,7 @@ export default function App() {
         p_target: key,
         p_payload: { tool, bg: pair[0], fg: pair[1], value: nextPattern },
       })
-      if (ok) {
-        setPair(randomPair())
-        setNextPattern(PATTERNS[Math.floor(Math.random() * PATTERNS.length)])
-      }
+      if (ok) setNextPattern(PATTERNS[Math.floor(Math.random() * PATTERNS.length)])
     } else {
       const target = queue.find((q) => leafOf(map, q.target) === key)
       if (!target) return toast('Nothing incoming here. Wait for a dashed tile.')
@@ -281,9 +275,21 @@ export default function App() {
               {uploading ? '…' : '📷'}
               <input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
             </label>
-            <button className="dock-btn text" onClick={() => setPair(randomPair())} title="new colors">
-              🎲
-            </button>
+          </div>
+        )}
+        {(me.role === 'maker' || (me.role === 'painter' && tool === 'color')) && (
+          <div className="dock-row swatches">
+            {PAIRS.map(([b, f]) => (
+              <button
+                key={b + f}
+                className={`swatch ${pair[0] === b && pair[1] === f ? 'on' : ''}`}
+                style={{ background: PALETTE[b] }}
+                onClick={() => setPair([b, f])}
+                title={`${b} + ${f}`}
+              >
+                <i style={{ background: PALETTE[f] }} />
+              </button>
+            ))}
           </div>
         )}
 

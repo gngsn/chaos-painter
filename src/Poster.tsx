@@ -100,10 +100,8 @@ function Tile({ cell, now, onPick, preview, incoming, shootable }: Shared & { ce
         </div>
       )}
       <span className="meta tl">*{cell.author ?? 'nobody'}</span>
-      <span className="meta br">
-        {cell.shield > 0 && `🛡×${cell.shield} · `}
-        {age(cell.born_at, now)}
-      </span>
+      <span className="meta br">{age(cell.born_at, now)}</span>
+      {cell.shield > 0 && <span className="shield-badge">🛡{cell.shield > 1 ? `×${cell.shield}` : ''}</span>}
       {cell.note && <span className="meta note">{cell.note}</span>}
       {next && (
         <span className="incoming-label">
