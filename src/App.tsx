@@ -238,7 +238,7 @@ export default function App() {
   return (
     <div className="frame-outer">
       {flash && <div className="flash">{flash}</div>}
-      {introFor !== introKey && !flash && (
+      {introFor !== introKey && !flash && !new URLSearchParams(location.search).has('nointro') && (
         <div className="intro">
           <div className={`intro-card role-${me.role}`}>
             <div className="intro-you">You are {me.name}</div>
